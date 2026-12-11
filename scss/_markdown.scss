@@ -1,0 +1,45 @@
+/* ---------------- markdown ---------------- */
+
+
+.md p { margin: 0 0 10px; }
+.md p:last-child { margin-bottom: 0; }
+.md strong { color: var(--text); font-weight: 600; }
+
+.md code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+  font-size: 0.875rem;      /* text-sm */
+  line-height: 1.25rem;
+  background: var(--code-bg);
+  border: 1px solid var(--border-soft);
+  border-radius: 4px;
+  padding: 1px 5px;
+  color: var(--code-text);
+}
+
+.md pre {
+  background: var(--code-bg);
+  border: 1px solid var(--border-soft);
+  border-radius: 6px;
+  padding: 12px;
+  overflow-x: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+  font-size: 0.875rem;      /* text-sm */
+  line-height: 1.25rem;
+}
+
+.md pre code { background: none; border: 0; padding: 0; }
+.md ul, .md ol { margin: 8px 0; padding-left: 22px; }
+.md li { margin: 3px 0; }
+.md a { color: var(--accent); }
+
+/* Long code tokens (e.g. @JoinColumn(name = "user_id", nullable = false))
+   would otherwise push the pane sideways on narrow screens. */
+.problem-card, .notes, .aspect-body, .no-results {
+  overflow-wrap: anywhere;
+}
+
+/* Back button only exists in the phone drill-down (shown below). */
+.back-btn { display: none; }
+

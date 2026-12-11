@@ -1,0 +1,70 @@
+/* code snippet */
+
+
+.snippet-list { display: flex; flex-direction: column; gap: 14px; }
+
+.snippet {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--code-bg);
+  overflow: hidden;
+}
+
+.snippet-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border-soft);
+  background: var(--raised);
+}
+
+.snippet-lang {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+  font-size: 0.75rem;       /* text-xs */
+  line-height: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-faint);
+}
+
+.snippet-flag {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+  font-size: 0.75rem;       /* text-xs */
+  line-height: 1rem;
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+
+.snippet-flag.complete { background: var(--ok-soft); color: var(--ok); }
+.snippet-flag.partial { background: var(--warn-soft); color: var(--warn); }
+
+.snippet-head .tiny-btn { margin-left: auto; }
+.snippet-head .tiny-btn + .tiny-btn { margin-left: 0; }
+
+.snippet-location {
+  padding: 8px 12px 0;
+  color: var(--text-dim);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  overflow-wrap: anywhere;
+}
+
+.snippet-location code { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+
+.snippet pre {
+  margin: 0;
+  padding: 14px;
+  overflow-x: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+  font-size: 0.875rem;      /* text-sm */
+  line-height: 1.25rem;
+  color: var(--code-text);
+}
+
+.snippet.collapsed pre { display: none; }
+

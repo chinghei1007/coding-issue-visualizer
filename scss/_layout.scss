@@ -1,0 +1,9 @@
+/* ---------------- layout ---------------- */
+
+
+.layout {
+  display: grid;
+  grid-template-columns: var(--sidebar-w, 380px) minmax(0, 1fr);
+  align-items: start;
+}
+

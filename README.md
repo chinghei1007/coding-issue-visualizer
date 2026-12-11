@@ -10,11 +10,31 @@ cd visualizer
 npm start          # http://127.0.0.1:4173
 ```
 
-No `npm install` — `server.js` uses only Node built-ins.
+The compiled `styles.css` is committed, so running the UI does not require `npm install`. The server uses only Node built-ins.
 
 - `npm start` runs `node server.js`.
 - `npm run dev` runs `node --watch server.js` and reloads the server when files change.
 - Override the port with `PORT=8080 npm start`.
+
+### Editing styles
+
+The UI remains vanilla JavaScript. Its styles are organized as SCSS partials in
+`scss/`: `styles.scss` imports the theme, shared styles, individual UI components,
+and responsive rules. Edit those files rather than the generated `styles.css`.
+
+```bash
+npm install            # install the Sass development dependency
+npm run build:css      # compile SCSS to styles.css
+npm run watch:css      # rebuild automatically while editing
+```
+
+Commit the generated `styles.css` alongside SCSS changes so `npm start` continues
+to work without a build. In `scss/_theme.scss`, edit the dark and light primary,
+container, button, text, success, and warning colors. Translucent accent and
+status variants are calculated from those base colors; other surface, text, and
+category values are explicit to preserve the current palette and contrast. The
+CSS variables remain available to the existing theme toggle. After changing
+colors, check text and control contrast in both themes.
 
 ### Endpoints
 
@@ -49,7 +69,7 @@ On screens up to 900px wide, selecting a record opens its detail and hides the l
 
 - `README.md` — how to use the JSON, how the content should be generated, and how to modify the JSON.
 - `package.json`, `server.js` — the `npm start` server that serves the JSON to the page.
-- `index.html`, `styles.css`, `app.js` — the web UI.
+- `index.html`, `styles.css`, `app.js` — the web UI; `scss/` contains the stylesheet source.
 - `batch-01-entity-design-review.json` — Batch 1: all issues raised in this conversation, grouped into one batch.
 - `batch-02-entity-and-schema-review.json` — Batch 2: current findings, exercises, and the database-backed question-type design.
 - `batch-03-entity-to-controller-guide.json` — Batch 3: ordered lessons from entity mappings through repositories, services, controllers and tests.

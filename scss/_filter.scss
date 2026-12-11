@@ -1,0 +1,102 @@
+/* collapsible category filter */
+
+
+.filter-block {
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--raised);
+  overflow: hidden;
+}
+
+.filter-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  background: transparent;
+  border: 0;
+  color: var(--text-dim);
+  padding: 7px 10px;
+  cursor: pointer;
+  font-size: 0.75rem;       /* text-xs */
+  line-height: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition: background 0.12s;
+}
+
+.filter-head[hidden] { display: none; }
+
+.filter-head:hover { background: var(--hover); color: var(--text); }
+
+.filter-head .caret {
+  font-size: 0.75rem;
+  transition: transform 0.15s;
+}
+
+.filter-head[aria-expanded="false"] .caret { transform: rotate(-90deg); }
+
+.filter-head .hint {
+  margin-left: auto;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text-faint);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px;
+}
+
+/* when the fold control is hidden the chips carry their own padding */
+.filter-head:not([hidden]) + .chips { padding-top: 0; }
+
+.chips[hidden] { display: none; }
+
+/* "Expand all" row — hidden entirely when < 2 fix aspects */
+.aspect-tools[hidden] { display: none; }
+
+.chip {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-dim);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 0.75rem;       /* text-xs */
+  line-height: 1rem;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s, border-color 0.12s;
+}
+
+.chip:hover { background: var(--hover); color: var(--text); }
+
+.chip .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cat, var(--text-faint));
+  display: inline-block;
+  margin-right: 6px;
+  flex-shrink: 0;
+}
+
+.chip[aria-pressed="true"] .dot { outline: 1px solid white; }
+
+.chip[aria-pressed="true"] {
+  background: var(--accent-solid);
+  border-color: var(--accent-solid);
+  color: #fff;
+}
+
+.chip .count {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+  font-size: 0.75rem;
+  opacity: 0.8;
+  margin-left: 4px;
+}
+

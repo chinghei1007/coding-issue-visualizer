@@ -1,0 +1,23 @@
+/* ---------------- sidebar ---------------- */
+
+
+.sidebar {
+  position: sticky;
+  top: 57px;
+  height: calc(100vh - 57px);
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--border);
+  background: var(--surface);      /* distinct panel, not the page bg */
+}
+
+.sidebar-tools {
+  padding: 14px;
+  border-bottom: 1px solid var(--border-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sidebar-tools input[type="search"] { width: 100%; }
+

@@ -1,0 +1,37 @@
+/* pagination */
+
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--border-soft);
+  background: var(--surface);
+}
+
+.pager-btn {
+  background: var(--raised);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  border-radius: 6px;
+  padding: 5px 12px;
+  font-size: 0.875rem;      /* text-sm */
+  line-height: 1.25rem;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+}
+
+.pager-btn:hover:not(:disabled) { background: var(--hover); color: var(--text); }
+.pager-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.page-info {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+  font-size: 0.75rem;       /* text-xs */
+  line-height: 1rem;
+  color: var(--text-faint);
+  text-align: center;
+}
+

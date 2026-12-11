@@ -1,0 +1,13 @@
+/* notes (markdown field) */
+
+
+.notes {
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+  background: var(--raised);
+  color: var(--text-dim);
+  font-size: 1rem;          /* text-base */
+  line-height: 1.5rem;
+}
+

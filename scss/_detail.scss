@@ -1,0 +1,97 @@
+/* ---------------- detail pane ---------------- */
+
+
+.detail {
+  padding: 26px 34px 60px;
+  min-width: 0;
+  outline: none;
+}
+
+.empty {
+  color: var(--text-faint);
+  padding: 60px 0;
+  text-align: center;
+  font-size: 0.875rem;      /* text-sm */
+  line-height: 1.25rem;
+}
+
+/* Detail header: "Problem 3 · <category>" as one line — no separate
+   badge, no batch number (already in the topbar). */
+.detail-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.detail-title {
+  margin: 0;
+  font-size: 1.25rem;       /* text-xl */
+  line-height: 1.75rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.detail-title .num { color: var(--text); }
+
+.review-status {
+  margin-top: 16px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text-dim);
+  background: var(--surface);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.review-status strong { color: var(--text); }
+
+.detail-cat {
+  font-size: 0.875rem;      /* text-sm */
+  line-height: 1.25rem;
+  font-weight: 500;
+  color: var(--cat, var(--accent));
+}
+
+/* sections */
+
+.section { margin-top: 26px; }
+
+.section-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 12px;
+  font-size: 0.75rem;       /* text-xs */
+  line-height: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+
+.section-title .rule {
+  flex: 1;
+  height: 1px;
+  background: var(--border-soft);
+}
+
+.section-title .count {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", "Courier New", monospace;
+  color: var(--accent);
+}
+
+.problem-card {
+  background: var(--raised);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--accent-dim);
+  border-radius: 8px;
+  padding: 16px 18px;
+  font-size: 1.125rem;      /* text-lg */
+  line-height: 1.75rem;
+}
+
