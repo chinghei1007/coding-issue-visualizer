@@ -6,8 +6,8 @@ plus a small web UI that renders them.
 ## Running the UI
 
 ```bash
-cd visualizer
-npm start          # http://127.0.0.1:4173
+cd coding-issue-visualizer
+PORT=4199 npm start  # http://127.0.0.1:4199
 ```
 
 The compiled `styles.css` is committed, so running the UI does not require `npm install`. The server uses only Node built-ins.
@@ -73,7 +73,10 @@ On screens up to 900px wide, selecting a record opens its detail and hides the l
 - `batch-01-entity-design-review.json` — Batch 1: all issues raised in this conversation, grouped into one batch.
 - `batch-02-entity-and-schema-review.json` — Batch 2: current findings, exercises, and the database-backed question-type design.
 - `batch-03-entity-to-controller-guide.json` — Batch 3: ordered lessons from entity mappings through repositories, services, controllers and tests.
-- `batch-04-repository-setup-guide.json` — Batch 4: repository setup, worked answers to the earlier exercises, and new query and testing practice.
+- `batch-04-repository-setup-guide.json` — Batch 4: lessons 1–11 restored from the archive; lessons 12–20 reconstructed from Batch 5 and the SpringBootIJ learning tracker.
+- `batch-05-repository-practice-guide.json` — Batch 5: completed repository review and worked answers.
+- `batch-06-service-learning-plan.json` — Batch 6: service roadmap, annotated examples, current questionnaire practice and links to Batch 5.
+- `archive/batch-04-before-refresh-20261211T053000Z.json` — saved copy of Batch 4 from before its refresh.
 - `examples/relationship-proposal/` — standalone example entities for the proposed teacher, department, group and student relationships; these are not application source files.
 
 ## Batch file format

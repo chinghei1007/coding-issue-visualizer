@@ -49,6 +49,8 @@
 
 .rec-problem {
   margin: 0;
+  min-width: 0;
+  flex: 1;
   font-size: 0.875rem;      /* text-sm */
   line-height: 1.25rem;
   font-weight: 600;
@@ -60,6 +62,27 @@
 }
 
 .rec[aria-selected="true"] .rec-problem { color: var(--text); }
+
+/* Explicitly resolved items stay readable but recede from open work. */
+.rec-resolved,
+.rec-resolved[aria-selected="true"] { border-left-color: var(--text-faint); }
+
+.rec-resolved .rec-id {
+  color: var(--text-faint);
+  background: var(--border-soft);
+}
+
+.rec-resolved .rec-problem,
+.rec-resolved[aria-selected="true"] .rec-problem { color: var(--text-faint); }
+
+.rec-status {
+  flex-shrink: 0;
+  color: var(--resolved-text);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
 
 .no-results {
   padding: 24px 12px;

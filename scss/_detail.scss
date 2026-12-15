@@ -48,6 +48,7 @@
 }
 
 .review-status strong { color: var(--text); }
+.review-status-resolved strong { color: var(--resolved-text); }
 
 .detail-cat {
   font-size: 0.875rem;      /* text-sm */
@@ -93,5 +94,11 @@
   padding: 16px 18px;
   font-size: 1.125rem;      /* text-lg */
   line-height: 1.75rem;
+}
+
+.problem-card-resolved {
+  color: var(--text-dim);
+  background: var(--surface);
+  border-left-color: var(--border);
 }
 

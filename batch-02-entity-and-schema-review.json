@@ -154,7 +154,7 @@
       "record_id": "3_3",
       "batch": 2,
       "category": "Question types",
-      "problem": "Follow-up to 3: `QuestionType` has Lombok getters but no setters, and there is no QuestionType repository in the current source for looking up seeded rows by code.",
+      "problem": "Follow-up to 3: QuestionType previously lacked editable fields and a repository for looking up seeded types by code.",
       "fix_aspects": [
         {
           "logical_step": 1,
@@ -172,9 +172,9 @@
           "fix": "Avoid cascading removal from a Question to its shared QuestionType. Changing a type label affects every question that references that row."
         }
       ],
-      "markdown": "Write the repository and any desired accessors yourself; the complete exercise answer remains for a later batch. The four schema rows exist only after that SQL is actually run.",
-      "review_status": "Partly open",
-      "status_note": "QuestionType now has setters for code and label; the lookup repository remains a learning exercise."
+      "markdown": "QuestionTypeRepository now supports lookup by unique code. The four schema rows exist in a real database only after its initialization SQL or migration runs.",
+      "review_status": "Resolved",
+      "status_note": "Setters and QuestionTypeRepository are implemented; the code lookup passed H2 tests. Real database initialization remains tracked separately in issue 13."
     },
     {
       "record_id": 4,
@@ -483,7 +483,7 @@
       "record_id": 12,
       "batch": 2,
       "category": "Build and startup",
-      "problem": "TeacherRepository now exists, but a derived query refers to a missing Teacher property and prevents Spring from starting.",
+      "problem": "TeacherRepository previously contained a derived query with a missing property that prevented Spring from starting.",
       "fix_aspects": [
         {
           "logical_step": 1,
@@ -501,9 +501,9 @@
           "fix": "Run a clean build after reviewing the repository queries. Java compilation alone does not prove Spring can create derived queries or that a database is configured."
         }
       ],
-      "markdown": "The original missing-repository compile problem was addressed. The current repository still needs query-name corrections; Batch 4 reviews the present code without changing the exercise for you.",
-      "review_status": "Partly open",
-      "status_note": "TeacherRepository now exists, but findByDepartment refers to a missing property and prevents startup. The service remains a placeholder."
+      "markdown": "The Batch 5 repository review corrected query names and types and verified H2 application startup. The QuestionnaireService is still a teaching placeholder.",
+      "review_status": "Resolved",
+      "status_note": "Repository paths were corrected and the full Spring application context passes with H2. MySQL setup remains open in issue 13; service lessons are planned in Batch 6."
     },
     {
       "record_id": 13,

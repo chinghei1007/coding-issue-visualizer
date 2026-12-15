@@ -24,6 +24,7 @@ const state = {
 const $ = (sel) => document.querySelector(sel);
 // Legacy records use numbers; follow-up records can use IDs such as "3_1".
 const recordKey = (record) => String(record.record_id);
+const isResolved = (record) => String(record.review_status ?? '').trim().toLowerCase() === 'resolved';
 const isGuide = () => state.batch?.kind === 'guide';
 
 /* Phone layout only — desktop keeps the side-by-side master/detail. */
@@ -135,11 +136,15 @@ function renderMarkdown(src) {
 async function loadBatchList() {
   const res = await fetch('/api/batches');
   const { batches } = await res.json();
-  state.batches = batches;
+  const batchOrder = (batch) => {
+    const number = Number(batch.batch);
+    return batch.batch == null || !Number.isFinite(number) ? Infinity : number;
+  };
+  state.batches = [...batches].sort((a, b) => batchOrder(a) - batchOrder(b));
 
   const select = $('#batch-select');
-  select.innerHTML = batches
-    .map((b) => `<option value="${escapeHtml(b.file)}">${escapeHtml(b.title)}</option>`)
+  select.innerHTML = state.batches
+    .map((b, index) => `<option value="${escapeHtml(b.file)}">Batch ${escapeHtml(b.batch ?? index + 1)}: ${escapeHtml(b.title)}</option>`)
     .join('');
 
   if (batches.length) {
@@ -333,11 +338,12 @@ function renderList() {
     // Flat list — no category group headers. Each row is colour-coded
     // by category instead (chips above act as the legend).
     list.innerHTML = pageRecords.map((r) => `
-          <button class="rec" role="option" data-id="${escapeHtml(recordKey(r))}"
+          <button class="rec${isResolved(r) ? ' rec-resolved' : ''}" role="option" data-id="${escapeHtml(recordKey(r))}"
                   aria-selected="${recordKey(r) === state.selectedId}"
                   style="--cat:${catVar(r.category)}">
             <span class="rec-id">#${escapeHtml(recordKey(r))}</span>
             <span class="rec-problem">${escapeHtml(plainMarkdown(r.problem ?? ''))}</span>
+            ${isResolved(r) ? '<span class="rec-status">✓ Resolved</span>' : ''}
           </button>`).join('');
   }
 
@@ -421,8 +427,8 @@ function renderDetail() {
     </div>` : '';
 
   const statusHtml = rec.review_status ? `
-    <div class="review-status" role="note">
-      <strong>${escapeHtml(rec.review_status)}</strong>${rec.status_note ? ` · ${escapeHtml(rec.status_note)}` : ''}
+    <div class="review-status${isResolved(rec) ? ' review-status-resolved' : ''}" role="note">
+      <strong>${isResolved(rec) ? '<span aria-hidden="true">✓</span> ' : ''}${escapeHtml(rec.review_status)}</strong>${rec.status_note ? ` · ${escapeHtml(rec.status_note)}` : ''}
     </div>` : '';
 
   detail.innerHTML = `
@@ -435,7 +441,7 @@ function renderDetail() {
     ${statusHtml}
 
     <div class="section">
-      <div class="problem-card md">${renderMarkdown(rec.problem ?? '')}</div>
+      <div class="problem-card${isResolved(rec) ? ' problem-card-resolved' : ''} md">${renderMarkdown(rec.problem ?? '')}</div>
     </div>
 
     <div class="section">

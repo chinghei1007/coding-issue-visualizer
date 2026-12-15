@@ -55,6 +55,7 @@ $light-warning: #b45309;
 
   --ok: #{$dark-success};
   --ok-soft: #{color.change($dark-success, $alpha: 0.14)};
+  --resolved-text: #4ade80;
   --warn: #{$dark-warning};
   --warn-soft: #{color.change($dark-warning, $alpha: 0.14)};
 
@@ -96,6 +97,7 @@ $light-warning: #b45309;
 
   --ok: #{$light-success};
   --ok-soft: #{color.change($light-success, $alpha: 0.10)};
+  --resolved-text: #166534;
   --warn: #{$light-warning};
   --warn-soft: #{color.change($light-warning, $alpha: 0.10)};
 

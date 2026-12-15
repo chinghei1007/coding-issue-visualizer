@@ -1,0 +1,189 @@
+{
+  "batch": 6,
+  "timestamp": "2026-12-15T04:17:08Z",
+  "title": "Service lessons and practice",
+  "source": "The completed Batch 5 repository work and the learner’s requested service-method guide.",
+  "kind": "guide",
+  "records": [
+    {
+      "record_id": 1,
+      "batch": 6,
+      "category": "Roadmap",
+      "problem": "Plan the next lessons: repositories to services",
+      "fix_aspects": [
+        {
+          "logical_step": 1,
+          "aspect": "Where a service fits",
+          "fix": "Trace one request: a controller can ask a service, the service applies a use case and calls a repository, and the repository works with the database. QuestionnaireService now has @Service, a repository field, a constructor and three attempted list methods; those methods still need correction before the application compiles."
+        },
+        {
+          "logical_step": 2,
+          "aspect": "Create and inject a service",
+          "fix": "You added @Service and constructor injection in QuestionnaireService. Next, review the three list methods in lesson 5; their current code has Java syntax and result-type mistakes."
+        },
+        {
+          "logical_step": 3,
+          "aspect": "Read one record and handle missing data",
+          "fix": "Use the inherited questionnaireRepository.findById(Long). Decide what the service does when a questionnaire does not exist and when it does; keep HTTP status decisions for the controller lesson."
+        },
+        {
+          "logical_step": 4,
+          "aspect": "Write safely across relationships",
+          "fix": "Learn transaction boundaries and managed entities using the Batch 5 teacher–department unlink example. Decide what should happen when either record or their relationship is missing; then distinguish unlinking from deleting a teacher."
+        },
+        {
+          "logical_step": 5,
+          "aspect": "Rules, results and tests",
+          "fix": "Practise service tests and clear result objects. Later, decide rules for class roles, which question types require reusable option groups, and what editing a shared group means. These are open design choices, not completed implementations."
+        }
+      ],
+      "markdown": "Planning only: take one small step at a time. You can write the service exercises yourself; worked answers can follow in the next batch. No service implementation is added by this roadmap. The companion SpringBootIJ/LEARNING_TRACKER.md also preserves the outline. These visualizer files live in a separate Git repository and require a commit to be backed up."
+    },
+    {
+      "record_id": 2,
+      "batch": 6,
+      "category": "Service example",
+      "problem": "Example: one service method calls one repository",
+      "fix_aspects": [
+        {
+          "logical_step": 1,
+          "aspect": "A Spring-managed object",
+          "fix": "@Service marks this class for Spring to discover. The field holds its repository, and the constructor receives that repository from Spring. With this one constructor, @Autowired is not required."
+        },
+        {
+          "logical_step": 2,
+          "aspect": "Read the method signature",
+          "fix": "In String getLabelByCode(String code), String before the name is the return type; getLabelByCode is the method name; and String code is the parameter. For a stored type whose code is TEXT and label is Text, calling the method with TEXT returns Text."
+        },
+        {
+          "logical_step": 3,
+          "aspect": "Follow the repository call",
+          "fix": "questionTypes.findByCode(code) returns Optional<QuestionType>. orElseThrow either supplies the found entity or throws if none exists; getLabel() reads its label. A controller can later decide how exceptions become HTTP responses."
+        }
+      ],
+      "markdown": "This is a complete example of a **different** service, supplied for comparison. It uses the existing QuestionTypeRepository. It has been tested in an isolated H2 copy with a deliberately inserted row; database rows exist only after initialization. The example file was not added to your application.",
+      "code_snippets": [
+        {
+          "title": "Annotated example: QuestionTypeService.java",
+          "file": "src/main/java/com/example/springbootij/service/QuestionTypeService.java",
+          "placement": "Complete teaching example for a separate service file. Read it as a model; keep your QuestionnaireService exercise separate.",
+          "kind": "full_file",
+          "code": "package com.example.springbootij.service;\n\nimport com.example.springbootij.entity.QuestionType;\nimport com.example.springbootij.repository.QuestionTypeRepository;\nimport jakarta.persistence.EntityNotFoundException;\nimport org.springframework.stereotype.Service;\n\n@Service // Spring discovers and manages this service.\npublic class QuestionTypeService {\n    // Field: this service needs a repository to read question types.\n    private final QuestionTypeRepository questionTypes;\n\n    // Constructor: Spring supplies the repository when creating the service.\n    public QuestionTypeService(QuestionTypeRepository questionTypes) {\n        this.questionTypes = questionTypes;\n    }\n\n    // Return type: String | method: getLabelByCode | parameter: code\n    public String getLabelByCode(String code) {\n        // Repository call: findByCode returns Optional<QuestionType>.\n        QuestionType type = questionTypes.findByCode(code)\n                .orElseThrow(() -> new EntityNotFoundException(\"Unknown question type: \" + code));\n\n        // Getter: return the label from the matching entity.\n        return type.getLabel();\n    }\n}"
+        }
+      ]
+    },
+    {
+      "record_id": 3,
+      "batch": 6,
+      "category": "Your practice",
+      "problem": "QuestionnaireService: choose a few useful functions",
+      "fix_aspects": [
+        {
+          "logical_step": 1,
+          "aspect": "Start with the existing class",
+          "fix": "QuestionnaireService now has @Service, a final QuestionnaireRepository field and constructor, plus three attempted list methods. Lesson 5 reviews those methods. Service method names are your choice; their bodies must perform the work."
+        },
+        {
+          "logical_step": 2,
+          "aspect": "First: get one title",
+          "fix": "Try String getTitleById(Long questionnaireId). Call questionnaireRepository.findById(questionnaireId), decide what to do when the Optional is empty, and return the found Questionnaire’s title. findById is inherited from JpaRepository."
+        },
+        {
+          "logical_step": 3,
+          "aspect": "Next: list a teacher’s questionnaires",
+          "fix": "Your getQuestionnaireByTeacherId(Long teacherId) already attempts this list. Call questionnaireRepository.findByTeacher_Id(teacherId) and return its List; do not use Optional.orElseThrow on a List. Later, map results to response objects such as a future QuestionnaireSummary(id, title)."
+        },
+        {
+          "logical_step": 4,
+          "aspect": "Later: create a questionnaire",
+          "fix": "Consider createQuestionnaire(Long teacherId, String title, String description). Validate the inputs, use TeacherRepository.findById(teacherId) to find the required Teacher entity, create a Questionnaire linked to it, and call questionnaireRepository.save. This requires a second constructor-injected repository."
+        },
+        {
+          "logical_step": 5,
+          "aspect": "Later: change a title",
+          "fix": "Consider renameQuestionnaire(Long questionnaireId, String newTitle). Find the questionnaire, handle a missing ID, validate the title and update it. Learn @Transactional first; an entity loaded and changed inside that transaction is tracked by JPA."
+        }
+      ],
+      "markdown": "These are suggested use cases, not required framework methods. Start with **getTitleById**; you can write it yourself and compare an answer in a later batch. QuestionnaireSummary is a proposed small response record and does not exist yet. A delete method is optional: decide its behavior first because the current questionnaire mapping cascades removal to its questions. Shared option groups have a separate lifecycle."
+    },
+    {
+      "record_id": 4,
+      "batch": 6,
+      "category": "Batch 5 links",
+      "problem": "Turn the Batch 5 repository snippets into service use cases",
+      "fix_aspects": [
+        {
+          "logical_step": 1,
+          "aspect": "Questions and existence",
+          "fix": "A future QuestionService searchByText(String keyword) can call QuestionRepository.findByQuestionTextContaining(keyword) and map its list to response data. A DepartmentService existence check can call DepartmentRepository.existsByDepartmentId(String code): this parameter is the department code, not its numeric primary key."
+        },
+        {
+          "logical_step": 2,
+          "aspect": "Classes and departments",
+          "fix": "A future StudentService can call StudentRepository.findByClassGroup_Id(Long classGroupId). A TeacherService can call TeacherRepository.findByDepartments_Id(Long departmentId). Each returns a list, so decide which information the caller needs."
+        },
+        {
+          "logical_step": 3,
+          "aspect": "Class staff",
+          "fix": "For teachers and assistants only, use UserGroupMembershipRepository.findByGroup_IdAndRoleIn(groupId, roles) with TEACHER and TEACHING_ASSISTANT, then map the results. findSummariesByGroupId(groupId) returns summaries for every role in the group, not only staff."
+        },
+        {
+          "logical_step": 4,
+          "aspect": "Remove one department link",
+          "fix": "The complete TeacherDepartmentService teaching example is already in Batch 5 lesson 7. It calls TeacherRepository.findById(teacherId), then removes the department from Teacher.departments within a transaction. It is a planned service use case, not an implemented application service."
+        }
+      ],
+      "markdown": "These are examples to learn in order after the first questionnaire method. A service organizes a use case: it can call one repository or several, apply a rule, and return useful information. The method names above are suggestions."
+    },
+    {
+      "record_id": 5,
+      "batch": 6,
+      "category": "Current work",
+      "problem": "Your questionnaire methods: List, Optional and what a method does",
+      "review_status": "Partly open",
+      "status_note": "Your @Service annotation and constructor are present. The current three list methods need syntax corrections and returns; this teaching example has not been applied to your file.",
+      "fix_aspects": [
+        {
+          "logical_step": 1,
+          "aspect": "Return types describe a result",
+          "fix": "List<Questionnaire> means the method returns a collection of zero or more questionnaires. Optional<Questionnaire> represents zero or one. Neither type performs a query by itself: a service method must contain code that calls a repository and returns or processes the result."
+        },
+        {
+          "logical_step": 2,
+          "aspect": "Fix the existing list methods",
+          "fix": "findByTeacher_Id, findByTitleContaining and findByCreatedAt already return List<Questionnaire>. Remove the invalid | {} and the detached .orElseThrow(...) from those methods. Return each repository result; the title and date methods currently lack a return statement. If nothing matches, a Spring Data list result is empty, not an Optional."
+        },
+        {
+          "logical_step": 3,
+          "aspect": "Use orElseThrow on an Optional",
+          "fix": "The inherited questionnaireRepository.findById(id) returns Optional<Questionnaire>. You can call orElseThrow on that result, then read the found entity’s title. Your current list variable is a list of questionnaires, not a questionnaire ID. An empty teacher-query list by itself does not prove that the teacher is missing."
+        },
+        {
+          "logical_step": 4,
+          "aspect": "Plan creation",
+          "fix": "For createQuestionnaire(Long teacherId, String title, String description), add TeacherRepository as a constructor dependency. Look up Teacher.id with findById, handle a missing teacher, validate the title, build a Questionnaire with that teacher and save it through questionnaireRepository.save. Try writing this after the read methods work."
+        },
+        {
+          "logical_step": 5,
+          "aspect": "Plan renaming",
+          "fix": "For renameQuestionnaire(Long questionnaireId, String newTitle), load the questionnaire with findById and handle a missing ID, validate the title, then set it inside a service @Transactional method. A managed entity changed within the transaction is tracked; see the transaction lesson before completing this exercise."
+        },
+        {
+          "logical_step": 6,
+          "aspect": "Remember exact timestamps and response data",
+          "fix": "findByCreatedAt(LocalDateTime) matches the exact date and time, not every questionnaire on that calendar day. For now the list example returns entities to help you learn; map to a small DTO before exposing questionnaire data through a controller."
+        }
+      ],
+      "markdown": "The complete file below is a **worked read-method comparison**: it contains the three corrected list methods plus one Optional example. It does not implement create or rename, which remain exercises. Your original QuestionnaireService has not been overwritten. The example was compiled and exercised in an isolated H2 copy.",
+      "code_snippets": [
+        {
+          "title": "Worked read methods: QuestionnaireService.java",
+          "file": "src/main/java/com/example/springbootij/service/QuestionnaireService.java",
+          "placement": "Complete teaching file for comparison with your current service. It includes the read methods only; create and rename are intentionally left for your practice.",
+          "kind": "full_file",
+          "code": "package com.example.springbootij.service;\n\nimport com.example.springbootij.entity.Questionnaire;\nimport com.example.springbootij.repository.QuestionnaireRepository;\nimport jakarta.persistence.EntityNotFoundException;\nimport org.springframework.stereotype.Service;\n\nimport java.time.LocalDateTime;\nimport java.util.List;\n\n@Service\npublic class QuestionnaireService {\n    private final QuestionnaireRepository questionnaireRepository;\n\n    public QuestionnaireService(QuestionnaireRepository questionnaireRepository) {\n        this.questionnaireRepository = questionnaireRepository;\n    }\n\n    // A list may contain zero, one, or many questionnaires.\n    public List<Questionnaire> getQuestionnaireByTeacherId(Long teacherId) {\n        return questionnaireRepository.findByTeacher_Id(teacherId);\n    }\n\n    public List<Questionnaire> getQuestionnaireByTitleContaining(String keyword) {\n        return questionnaireRepository.findByTitleContaining(keyword);\n    }\n\n    // LocalDateTime matches an exact date and time, not a whole day.\n    public List<Questionnaire> getQuestionnaireByCreatedAt(LocalDateTime createdAt) {\n        return questionnaireRepository.findByCreatedAt(createdAt);\n    }\n\n    // findById returns an Optional, so orElseThrow can handle a missing ID.\n    public String getTitleById(Long questionnaireId) {\n        Questionnaire questionnaire = questionnaireRepository.findById(questionnaireId)\n                .orElseThrow(() -> new EntityNotFoundException(\n                        \"Questionnaire not found: \" + questionnaireId));\n        return questionnaire.getTitle();\n    }\n}"
+        }
+      ]
+    }
+  ]
+}
