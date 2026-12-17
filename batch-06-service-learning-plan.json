@@ -184,6 +184,51 @@
           "code": "package com.example.springbootij.service;\n\nimport com.example.springbootij.entity.Questionnaire;\nimport com.example.springbootij.repository.QuestionnaireRepository;\nimport jakarta.persistence.EntityNotFoundException;\nimport org.springframework.stereotype.Service;\n\nimport java.time.LocalDateTime;\nimport java.util.List;\n\n@Service\npublic class QuestionnaireService {\n    private final QuestionnaireRepository questionnaireRepository;\n\n    public QuestionnaireService(QuestionnaireRepository questionnaireRepository) {\n        this.questionnaireRepository = questionnaireRepository;\n    }\n\n    // A list may contain zero, one, or many questionnaires.\n    public List<Questionnaire> getQuestionnaireByTeacherId(Long teacherId) {\n        return questionnaireRepository.findByTeacher_Id(teacherId);\n    }\n\n    public List<Questionnaire> getQuestionnaireByTitleContaining(String keyword) {\n        return questionnaireRepository.findByTitleContaining(keyword);\n    }\n\n    // LocalDateTime matches an exact date and time, not a whole day.\n    public List<Questionnaire> getQuestionnaireByCreatedAt(LocalDateTime createdAt) {\n        return questionnaireRepository.findByCreatedAt(createdAt);\n    }\n\n    // findById returns an Optional, so orElseThrow can handle a missing ID.\n    public String getTitleById(Long questionnaireId) {\n        Questionnaire questionnaire = questionnaireRepository.findById(questionnaireId)\n                .orElseThrow(() -> new EntityNotFoundException(\n                        \"Questionnaire not found: \" + questionnaireId));\n        return questionnaire.getTitle();\n    }\n}"
         }
       ]
+    },
+    {
+      "record_id": "5_1",
+      "batch": 6,
+      "category": "Current work",
+      "problem": "Follow-up: several matches, an empty list and a missing record",
+      "fix_aspects": [
+        {
+          "logical_step": 1,
+          "aspect": "Keep List for zero, one or many",
+          "fix": "A teacher can have no questionnaires, one, or several. The title substring and timestamp queries can also match several rows. Keep `List<Questionnaire>` as the return type of all three list methods; zero matches is represented by an empty List, which is a normal result."
+        },
+        {
+          "logical_step": 2,
+          "aspect": "Reserve Optional for one required record",
+          "fix": "The inherited `findById(Long)` returns `Optional<Questionnaire>` because an ID selects at most one record. In a single-record use case such as `getTitleById`, call `orElseThrow` on that Optional to report that the requested questionnaire is missing. `orElseThrow` belongs to Optional; do not call it on the List returned by the three list queries. An empty result from a list query is not evidence that a particular questionnaire is missing."
+        },
+        {
+          "logical_step": 3,
+          "aspect": "Check a missing teacher separately",
+          "fix": "An empty `findByTeacher_Id(teacherId)` result cannot distinguish a teacher who does not exist from an existing teacher with no questionnaires. If the use case must report a missing teacher, check the teacher separately through TeacherRepository, for example with `existsById(teacherId)` or `findById(teacherId)`. If the teacher exists, return the questionnaire List even when it is empty. This optional teacher check adds TeacherRepository as another constructor-injected dependency in QuestionnaireService."
+        },
+        {
+          "logical_step": 4,
+          "aspect": "Let the caller present the result",
+          "fix": "For a list use case, the service contract is: return every match, or an empty List if there are none. For a required single record, absence may throw. Later, the controller can represent an empty collection as an ordinary successful response and a missing required resource as 404."
+        }
+      ],
+      "markdown": "This follow-up extends record 5 after the question about allowing several questionnaires while still reporting a missing record. The snippets are focused teaching excerpts for `QuestionnaireService.java`, not a complete replacement file. The teacher-existence method assumes `TeacherRepository` is constructor-injected as `teacherRepository`; adding that dependency and testing the behavior remain learner exercises.",
+      "code_snippets": [
+        {
+          "title": "List for many; Optional for one required record",
+          "file": "src/main/java/com/example/springbootij/service/QuestionnaireService.java",
+          "placement": "Teaching excerpt inside QuestionnaireService.java, alongside the existing list methods. It contrasts a collection query with the single-record getTitleById exercise from record 5; it is not a complete file.",
+          "kind": "excerpt",
+          "code": "// Collection query: zero, one or many matches are all normal results.\npublic List<Questionnaire> getQuestionnaireByTeacherId(Long teacherId) {\n    return questionnaireRepository.findByTeacher_Id(teacherId);\n}\n\n// Single required record: absence is reported through the Optional.\npublic String getTitleById(Long questionnaireId) {\n    Questionnaire questionnaire = questionnaireRepository.findById(questionnaireId)\n            .orElseThrow(() -> new EntityNotFoundException(\n                    \"Questionnaire not found: \" + questionnaireId));\n    return questionnaire.getTitle();\n}"
+        },
+        {
+          "title": "Check the teacher, then allow an empty questionnaire list",
+          "file": "src/main/java/com/example/springbootij/service/QuestionnaireService.java",
+          "placement": "Teaching excerpt for a separate QuestionnaireService use case. It assumes TeacherRepository is constructor-injected as teacherRepository; adding that dependency and testing the behavior remain learner exercises.",
+          "kind": "excerpt",
+          "code": "// The teacher must exist; having zero questionnaires is still a valid result.\npublic List<Questionnaire> getTeacherQuestionnaires(Long teacherId) {\n    if (!teacherRepository.existsById(teacherId)) {\n        throw new EntityNotFoundException(\"Teacher not found: \" + teacherId);\n    }\n\n    return questionnaireRepository.findByTeacher_Id(teacherId);\n}"
+        }
+      ]
     }
   ]
 }
