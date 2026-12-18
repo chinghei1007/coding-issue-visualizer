@@ -37,7 +37,9 @@
           "fix": "Practise service tests and clear result objects. Later, decide rules for class roles, which question types require reusable option groups, and what editing a shared group means. These are open design choices, not completed implementations."
         }
       ],
-      "markdown": "Planning only: take one small step at a time. You can write the service exercises yourself; worked answers can follow in the next batch. No service implementation is added by this roadmap. The companion SpringBootIJ/LEARNING_TRACKER.md also preserves the outline. These visualizer files live in a separate Git repository and require a commit to be backed up."
+      "markdown": "Planning only: take one small step at a time. You can write the service exercises yourself; worked answers can follow in the next batch. No service implementation is added by this roadmap. The companion SpringBootIJ/LEARNING_TRACKER.md also preserves the outline. These visualizer files live in a separate Git repository and require a commit to be backed up.",
+      "review_status": "In progress",
+      "status_note": "Planning record, not a single issue. The first four service classes now exist, but QuestionnaireService does not compile. UserService now has @Service; its six methods are still package-private. Batch 7 records the current review and the remaining service plan."
     },
     {
       "record_id": 2,
@@ -70,7 +72,9 @@
           "kind": "full_file",
           "code": "package com.example.springbootij.service;\n\nimport com.example.springbootij.entity.QuestionType;\nimport com.example.springbootij.repository.QuestionTypeRepository;\nimport jakarta.persistence.EntityNotFoundException;\nimport org.springframework.stereotype.Service;\n\n@Service // Spring discovers and manages this service.\npublic class QuestionTypeService {\n    // Field: this service needs a repository to read question types.\n    private final QuestionTypeRepository questionTypes;\n\n    // Constructor: Spring supplies the repository when creating the service.\n    public QuestionTypeService(QuestionTypeRepository questionTypes) {\n        this.questionTypes = questionTypes;\n    }\n\n    // Return type: String | method: getLabelByCode | parameter: code\n    public String getLabelByCode(String code) {\n        // Repository call: findByCode returns Optional<QuestionType>.\n        QuestionType type = questionTypes.findByCode(code)\n                .orElseThrow(() -> new EntityNotFoundException(\"Unknown question type: \" + code));\n\n        // Getter: return the label from the matching entity.\n        return type.getLabel();\n    }\n}"
         }
-      ]
+      ],
+      "review_status": "Applied",
+      "status_note": "The tested QuestionTypeService example now exists in src/main/java as the learner's QuestionTypeService (same behavior; comments removed and field renamed). It compiles. This records the example transfer only; other service work remains open."
     },
     {
       "record_id": 3,
@@ -104,7 +108,9 @@
           "fix": "Consider renameQuestionnaire(Long questionnaireId, String newTitle). Find the questionnaire, handle a missing ID, validate the title and update it. Learn @Transactional first; an entity loaded and changed inside that transaction is tracked by JPA."
         }
       ],
-      "markdown": "These are suggested use cases, not required framework methods. Start with **getTitleById**; you can write it yourself and compare an answer in a later batch. QuestionnaireSummary is a proposed small response record and does not exist yet. A delete method is optional: decide its behavior first because the current questionnaire mapping cascades removal to its questions. Shared option groups have a separate lifecycle."
+      "markdown": "These are suggested use cases, not required framework methods. Start with **getTitleById**; you can write it yourself and compare an answer in a later batch. QuestionnaireSummary is a proposed small response record and does not exist yet. A delete method is optional: decide its behavior first because the current questionnaire mapping cascades removal to its questions. Shared option groups have a separate lifecycle.",
+      "review_status": "Partly open",
+      "status_note": "getTitleById is implemented correctly in QuestionnaireService and compiles. getQuestionnaireByTeacherId exists but is blocked by the missing Questionnaire.teacher mapping, and a duplicate teacher method does not compile. createQuestionnaire was attempted but has compile errors and waits on the ownership model; rename/updateQuestionnaire is still an empty stub. Batch 7 #2 and #4 record the next fixes."
     },
     {
       "record_id": 4,
@@ -133,7 +139,9 @@
           "fix": "The complete TeacherDepartmentService teaching example is already in Batch 5 lesson 7. It calls TeacherRepository.findById(teacherId), then removes the department from Teacher.departments within a transaction. It is a planned service use case, not an implemented application service."
         }
       ],
-      "markdown": "These are examples to learn in order after the first questionnaire method. A service organizes a use case: it can call one repository or several, apply a rule, and return useful information. The method names above are suggestions."
+      "markdown": "These are examples to learn in order after the first questionnaire method. A service organizes a use case: it can call one repository or several, apply a rule, and return useful information. The method names above are suggestions.",
+      "review_status": "Partly open",
+      "status_note": "QuestionService now has exact-text and author-based read methods (the exact-text method is now getQuestionByText). Keyword search, DepartmentService, StudentService, TeacherService, class-staff queries and the transactional unlink service use case have not been created yet; Batch 7 #5-8 plans them."
     },
     {
       "record_id": 5,
@@ -141,7 +149,7 @@
       "category": "Current work",
       "problem": "Your questionnaire methods: List, Optional and what a method does",
       "review_status": "Partly open",
-      "status_note": "Your @Service annotation and constructor are present. The current three list methods need syntax corrections and returns; this teaching example has not been applied to your file.",
+      "status_note": "The old | {} and detached .orElseThrow mistakes are no longer in the current file. getTitleById now uses findById(...).orElseThrow(...) correctly. The title/date list methods described here are no longer present, and the current file has compile errors in its duplicate teacher method, createQuestionnaire, updateQuestionnaire and helper. It is still not usable; see Batch 7 #2 and #4.",
       "fix_aspects": [
         {
           "logical_step": 1,
@@ -228,7 +236,9 @@
           "kind": "excerpt",
           "code": "// The teacher must exist; having zero questionnaires is still a valid result.\npublic List<Questionnaire> getTeacherQuestionnaires(Long teacherId) {\n    if (!teacherRepository.existsById(teacherId)) {\n        throw new EntityNotFoundException(\"Teacher not found: \" + teacherId);\n    }\n\n    return questionnaireRepository.findByTeacher_Id(teacherId);\n}"
         }
-      ]
+      ],
+      "review_status": "Partly open",
+      "status_note": "getTitleById now correctly uses Optional.orElseThrow. The teacher list still relies on findByTeacher_Id, which is blocked by the current Questionnaire mapping, and the attempted teacher check calls TeacherRepository statically with an Optional result instead of a constructor-injected existsById. Batch 7 #2 and #4 record the fixes."
     }
   ]
 }

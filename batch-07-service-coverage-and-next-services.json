@@ -1,0 +1,311 @@
+{
+  "batch": 7,
+  "timestamp": "2026-12-17T14:15:23Z",
+  "updated_at": "2026-12-18T10:36:05Z",
+  "title": "Service Coverage and Remaining Services",
+  "source": "Verified against the SpringBootIJ working tree on 2026-12-18. Service compile status, the questionnaire ownership mismatch, and the remaining service plan.",
+  "kind": "guide",
+  "records": [
+    {
+      "record_id": 1,
+      "batch": 7,
+      "category": "Start here",
+      "problem": "**Do this now: fix `QuestionnaireService`.** It has all 10 compile errors. Budget about 30 minutes.\n\n**State on 2026-12-18:** `QuestionService`, `QuestionTypeService`, and `UserService` compile. `UserService` has `@Service`; its six methods are still package-private.",
+      "fix_aspects": [
+        {
+          "logical_step": 1,
+          "aspect": "Fix `QuestionnaireService` (about 30 min)",
+          "fix": "Use record 2. Done when `.\\mvnw.cmd -DskipTests compile` prints `BUILD SUCCESS`."
+        },
+        {
+          "logical_step": 2,
+          "aspect": "Choose the questionnaire owner (about 60 min)",
+          "fix": "Pick one: one teacher, or authors. Record 4 lists the files to change. Done when the entity, repository, schema, and tests agree."
+        },
+        {
+          "logical_step": 3,
+          "aspect": "Run the full build (about 3 min)",
+          "fix": "Run `.\\mvnw.cmd clean verify`. Done when the context starts and every test passes."
+        },
+        {
+          "logical_step": 4,
+          "aspect": "Make the six `UserService` methods public (about 5 min)",
+          "fix": "`@Service` is already there. See record 3."
+        },
+        {
+          "logical_step": 5,
+          "aspect": "Then add the five new services (one per session)",
+          "fix": "Use record 8. Start only after the build is green."
+        }
+      ],
+      "markdown": "**Wins already banked**\n- `QuestionTypeService` is applied and compiles.\n- `QuestionService` compiles. Its method name is fixed to `getQuestionByText`.\n- `UserService` now has `@Service`.\n- The last green build was the Batch 5 snapshot.\n\n**Next:** open `QuestionnaireService.java` at line 35. That is the first of the 10 errors."
+    },
+    {
+      "record_id": 2,
+      "batch": 7,
+      "category": "Do now",
+      "problem": "**Fix `QuestionnaireService`** (about 30 minutes). It has all 10 compile errors.",
+      "fix_aspects": [
+        {
+          "logical_step": 1,
+          "aspect": "Inject `TeacherRepository`",
+          "fix": "Add a `private final TeacherRepository teacherRepository` field and a constructor parameter. Then call `teacherRepository.findByUser_Id(...)` and `findById(...)` on that field (lines 35 and 46).\n\nDelete one of the two teacher-list methods: `getQuestionnaireByTeacherId` or `getQuestionnairesByTeacherId`."
+        },
+        {
+          "logical_step": 2,
+          "aspect": "Match the id to the key",
+          "fix": "`findByTeacher_Id(Long)` follows `Questionnaire.teacher.id` = `teachers.id`. `TeacherRepository.existsByUser_Id(Long)` checks `teachers.user_id` = `users.id`.\n\nCheck a `teacherId` with `teacherRepository.existsById(teacherId)` or `findById(teacherId)`. `User.userId` is a String such as `T001`; use it only for that field.\n\nThis path stays broken until record 4."
+        },
+        {
+          "logical_step": 3,
+          "aspect": "Replace the three unary `!` checks (line 42)",
+          "fix": "Use `teacherId == null` and `title == null || title.isBlank()`. Decide whether a blank description is allowed; the entity and schema allow null.\n\nUse `Long` for ids, not a mix of `long` and `Long`."
+        },
+        {
+          "logical_step": 4,
+          "aspect": "Load the teacher and `save`; there is no `create`",
+          "fix": "`QuestionnaireRepository` has no `create`. In one service method: `findById(teacherId).orElseThrow(...)`, build the `Questionnaire` with the owner from record 4, then `questionnaireRepository.save(...)`.\n\n`getTitleById` already shows the right read pattern: `findById(id).orElseThrow(...)`."
+        },
+        {
+          "logical_step": 5,
+          "aspect": "Fix the helper type and the missing return",
+          "fix": "`existsQuestionnaireById` returns `List<Questionnaire>` but calls `findById`, which gives `Optional<Questionnaire>`. Use `private boolean existsQuestionnaireById(Long id)` with `questionnaireRepository.existsById(id)`, or return the entity with `findById(id).orElseThrow(...)`.\n\n`updateQuestionnaire` has no return statement. Return a `Questionnaire` or DTO, or make it `void`. Then implement or remove it.\n\nPut `@Transactional` on write methods after reads compile."
+        }
+      ],
+      "markdown": "**The 10 errors by line:** 35 x2 (steps 1-2); 42 x3 (step 3); 46 x2 (step 1); 47 x1 (step 4); 58 x2 (step 5).\n\n**After the 10:** javac adds the missing return in `updateQuestionnaire`. Step 5 covers it.\n\n**Next:** open `QuestionnaireService.java` line 35."
+    },
+    {
+      "record_id": 3,
+      "batch": 7,
+      "category": "Do now",
+      "problem": "**Expose the `UserService` methods** (about 10 minutes). `@Service` is already there.",
+      "fix_aspects": [
+        {
+          "logical_step": 1,
+          "aspect": "Done: `@Service` is in place",
+          "fix": "Line 20 has `@Service`; the import is on line 6. Added 2026-12-18 15:59. No action."
+        },
+        {
+          "logical_step": 2,
+          "aspect": "Make the six methods public",
+          "fix": "All six are package-private (lines 27 to 49). Add `public` to the methods callers need. Keep helpers private. `@Transactional(readOnly = true)` is optional."
+        },
+        {
+          "logical_step": 3,
+          "aspect": "Rename `findUsername`; use one verb style",
+          "fix": "Rename it to `getUserByUsername`. Use `getBy...` or `findBy...`, not both."
+        },
+        {
+          "logical_step": 4,
+          "aspect": "Accept `UserRole`, not a String",
+          "fix": "`findByRole(String)` calls `User.UserRole.valueOf(role)`. A bad string throws inside the service. Accept `User.UserRole`; validate the string at the request boundary.\n\nKeep `findByUserLabel` returning `List`: labels are not unique."
+        },
+        {
+          "logical_step": 5,
+          "aspect": "Keep profiles in profile services",
+          "fix": "`UserService` owns username, `userId`, `userLabel`, role, and existence checks. Student and Teacher profiles belong in `StudentService` and `TeacherService`. Decide later which service owns registration."
+        }
+      ],
+      "markdown": "**State:** `@Service` is applied. The methods are still package-private.\n\n**Next:** open `UserService.java` line 27 and add `public` to all six methods."
+    },
+    {
+      "record_id": 4,
+      "batch": 7,
+      "category": "Do now",
+      "problem": "**Choose one questionnaire owner: teacher or authors** (about 60 minutes). The entity, query, schema, and tests disagree.",
+      "fix_aspects": [
+        {
+          "logical_step": 1,
+          "aspect": "The mismatch in four places",
+          "fix": "`Questionnaire` maps `authors` (line 25) and has no `teacher` field.\n\n- `QuestionnaireRepository.findByTeacher_Id` (line 10) fails context start: `No property 'teacher' found for type 'Questionnaire'`.\n- `schema.sql:99` has `teacher_id NOT NULL`.\n- `EntitySchemaAlignmentTest:97` and `:107` call `Questionnaire.builder().teacher(teacher)`.\n- `RepositoryQueriesTest:90-92` inserts `teacher_id` by SQL; `:172` calls `findByTeacher_Id`."
+        },
+        {
+          "logical_step": 2,
+          "aspect": "Option A: one teacher owns it",
+          "fix": "Add to `Questionnaire`:\n\n```\n@ManyToOne\n@JoinColumn(name = \"teacher_id\", nullable = false)\nprivate Teacher teacher;\n```\n\nKeep `authors` as contributors. Keep `findByTeacher_Id`, the `teacher_id` column, and its index."
+        },
+        {
+          "logical_step": 3,
+          "aspect": "Option B: authors replace the teacher",
+          "fix": "Remove `teacher_id` and `idx_questionnaires_teacher` from `schema.sql`. Replace `findByTeacher_Id` with `findByAuthors_Author_UserId(String)` (school id, e.g. `T001`) or `findByAuthors_Author_Id(Long)` (numeric `users.id`).\n\nDefine the owning teacher, for example an `AUTHOR` row. Update the service and both tests."
+        },
+        {
+          "logical_step": 4,
+          "aspect": "Fix the `questionnaire_authors` DDL",
+          "fix": "`schema.sql:109` `NO NULL` -> `NOT NULL`; `:115` `utfmb4` -> `utf8mb4`; `:116` has an extra `)`.\n\nAdd the missing `author_user_id` -> `users(id)` foreign key with `ON DELETE CASCADE`. `author_role` matches `AuthorshipRole`.\n\nThis schema is a fresh-database reference, not a migration."
+        },
+        {
+          "logical_step": 5,
+          "aspect": "Align the tests and run the build",
+          "fix": "Update `EntitySchemaAlignmentTest:97,107` and `RepositoryQueriesTest:90-92,172`. Run `.\\mvnw.cmd clean verify`. Done when the context starts and every test passes. The last green run was the Batch 5 snapshot."
+        }
+      ],
+      "markdown": "**Evidence (2026-12-18):** with `QuestionnaireService` stubbed to compile in a scratch copy, context start fails with `No property 'teacher' found for type 'Questionnaire'`. Test compile then fails at `EntitySchemaAlignmentTest:97,107`. Your repo was not changed.\n\n**Next:** pick Option A or Option B. Write your choice down before you edit a file."
+    },
+    {
+      "record_id": 5,
+      "batch": 7,
+      "category": "Reference",
+      "problem": "**Service map (reference).** 11 repositories map to 9 services: 4 exist, 5 are new. Add them after the build is green (record 8).",
+      "fix_aspects": [
+        {
+          "logical_step": 1,
+          "aspect": "DepartmentService (new)",
+          "fix": "Owns `DepartmentRepository`: `findByDepartmentId`, label search, existence checks, create or rename. `findDistinctByTeachers_Id(Long teacherId)` returns that teacher's departments, not teachers. Keep it separate from TeacherService; link writes belong to TeacherService (record 6)."
+        },
+        {
+          "logical_step": 2,
+          "aspect": "StudentService (new)",
+          "fix": "Owns `StudentRepository`: `findByUser_Id`, `findByClassGroup_Id`, and a transactional move to another required class group. Registration spans User and Student repositories; defer it. Keep separate from TeacherService and UserService."
+        },
+        {
+          "logical_step": 3,
+          "aspect": "TeacherService (new)",
+          "fix": "Owns `TeacherRepository`: `findByUser_Id`, `findByDepartments_Id`, `existsByUser_Id`, and the transactional unlink from Batch 5 lesson 7. Load the Teacher; remove the Department from `teacher.getDepartments()` in `@Transactional`. This service owns link writes."
+        },
+        {
+          "logical_step": 4,
+          "aspect": "OptionGroupService (new; includes QuestionOption)",
+          "fix": "Owns `OptionGroupRepository`; inject `QuestionOptionRepository`. Use cases: create a group with options; `findByName`; add, rename, or remove an option; `findByOptionGroup_Id`. `QuestionOption` has no independent lifecycle; no separate service."
+        },
+        {
+          "logical_step": 5,
+          "aspect": "UserGroupService (new; includes membership)",
+          "fix": "Owns `UserGroupRepository` and `UserGroupMembershipRepository`; inject `UserRepository`. Use cases: create a group; `findByGroupType`; `findByMemberships_User_Id`; `findByStudents_Id`; add, remove, or change a member role; class staff; `findSummariesByGroupId`.\n\nClass staff is `UserGroupMembershipRepository.findByGroup_IdAndRoleIn(groupId, List.of(UserGroupMembership.MembershipRole.TEACHER, UserGroupMembership.MembershipRole.TEACHING_ASSISTANT))`. It is not on `UserGroupRepository`."
+        }
+      ],
+      "markdown": "**Existing (4)**\n- `UserRepository` -> `UserService` (needs public methods; `@Service` is present)\n- `QuestionTypeRepository` -> `QuestionTypeService`\n- `QuestionnaireRepository` -> `QuestionnaireService` (fix compile and mapping first)\n- `QuestionRepository` -> `QuestionService`\n\n**New (5)**\n- `DepartmentRepository` -> `DepartmentService`\n- `StudentRepository` -> `StudentService`\n- `TeacherRepository` -> `TeacherService`\n- `OptionGroupRepository` + `QuestionOptionRepository` -> `OptionGroupService`\n- `UserGroupRepository` + `UserGroupMembershipRepository` -> `UserGroupService`\n\n`QuestionAuthor` and `QuestionnaireAuthor` have no repository; they are cascade children. No service.\n\n**Next:** record 8, after the build is green."
+    },
+    {
+      "record_id": 6,
+      "batch": 7,
+      "category": "Reference",
+      "problem": "**Merge rules (reference).** Use 5 new services, not one per repository.",
+      "fix_aspects": [
+        {
+          "logical_step": 1,
+          "aspect": "OptionGroup with QuestionOption",
+          "fix": "`QuestionOption` is owned by `OptionGroup` (`cascade = ALL`, `orphanRemoval = true`; `addOption`/`removeOption` exist). Put option use cases in `OptionGroupService`. Inject `QuestionOptionRepository` for direct queries. A separate `QuestionOptionService` would edit children behind the aggregate."
+        },
+        {
+          "logical_step": 2,
+          "aspect": "UserGroup with membership, at first",
+          "fix": "`UserGroupMembership` has a composite (group, user) key and a role local to the group. `UserGroupService` can inject both repositories. Split out a membership service only for independent workflows such as bulk enrolment or role audits. Two writers would blur ownership."
+        },
+        {
+          "logical_step": 3,
+          "aspect": "Keep User, Student, Teacher separate",
+          "fix": "Student and Teacher are 1:1 extensions of User with separate repositories and lifecycle rules. `UserService` handles identity. `StudentService` handles class placement and profile. `TeacherService` handles profile and departments. A registration use case can coordinate them in one transaction."
+        },
+        {
+          "logical_step": 4,
+          "aspect": "Keep Department separate; TeacherService owns the link",
+          "fix": "`DepartmentService` reads department data. `TeacherService` changes `Teacher.departments` because the change edits the Teacher aggregate. `DepartmentService` must not mutate it. A dedicated link service is not required now."
+        },
+        {
+          "logical_step": 5,
+          "aspect": "No authorship services; no service per repository",
+          "fix": "`QuestionAuthor` and `QuestionnaireAuthor` have no repository. Use `Question.addAuthor` and `Questionnaire.AddAuthor` in their parent services. `QuestionOptionService` and `UserGroupMembershipService` would add pass-through layers. The set is 9 services. Split only for independent use cases."
+        }
+      ],
+      "markdown": "**Recommended new services (5):** `DepartmentService`, `StudentService`, `TeacherService`, `OptionGroupService`, `UserGroupService`.\n\n**Existing (4):** `QuestionService`, `QuestionTypeService`, `UserService`, `QuestionnaireService`.\n\n**Next:** record 8 after the build is green."
+    },
+    {
+      "record_id": 7,
+      "batch": 7,
+      "category": "Reference",
+      "problem": "**Service design rules (reference).** One service method per use case, not per repository function.",
+      "fix_aspects": [
+        {
+          "logical_step": 1,
+          "aspect": "One method = one business operation",
+          "fix": "Group services by use case and aggregate root, not by repository method or table. One method may call several repository methods or repositories. `getTitleById` may mirror `findById`. Do not wrap every repository method."
+        },
+        {
+          "logical_step": 2,
+          "aspect": "`createQuestionnaire` is one use case",
+          "fix": "One method validates input, loads the teacher, builds the Questionnaire, calls `save`, and may return a DTO. That is one method and one transaction. Do not push that order into the controller."
+        },
+        {
+          "logical_step": 3,
+          "aspect": "Expose only needed use cases",
+          "fix": "JpaRepository gives `findAll`, `findById`, `save`, `delete`, and `existsById`. Repositories also hold queries for tests and future options. Do not wrap all of them. Start each service with 2-3 reads and 1 write that a workflow needs."
+        },
+        {
+          "logical_step": 4,
+          "aspect": "Wiring and transactions belong in the service",
+          "fix": "Use `@Service` and constructor injection with `private final` fields. Put `@Transactional` on service write methods, not controllers or repositories. Read methods may return entities while you learn. Add DTOs before exposing responses."
+        },
+        {
+          "logical_step": 5,
+          "aspect": "Name by intent; state the id type",
+          "fix": "Prefer `getRequiredQuestionnaire`, `getTeacherByUserId`, `assignStudentToClass`, `removeDepartmentFromTeacher`. Return `Optional` for a unique-key lookup and `List` for a collection. Throw a clear exception for a missing required record. Say whether an id is a numeric key or the school `String userId`."
+        }
+      ],
+      "markdown": "**Use this when** you add a service in record 8. Skip it during the compile fixes.\n\n**Next:** record 8 after the build is green."
+    },
+    {
+      "record_id": 8,
+      "batch": 7,
+      "category": "Later",
+      "problem": "**Later: add the five new services in this order** (about 1 to 2 hours each). Start only when the build is green.",
+      "fix_aspects": [
+        {
+          "logical_step": 1,
+          "aspect": "TeacherService (about 1 to 2 hours)",
+          "fix": "Reads: `findByUser_Id`, `findByDepartments_Id`, `existsByUser_Id`. Then do the transactional remove-department exercise from Batch 5 lesson 7. Test it with H2. Test before the next service."
+        },
+        {
+          "logical_step": 2,
+          "aspect": "StudentService (about 1 hour)",
+          "fix": "Reads: `findByUser_Id`, `findByClassGroup_Id`. Then the transactional move to another class group. Test both paths."
+        },
+        {
+          "logical_step": 3,
+          "aspect": "DepartmentService (about 45 minutes)",
+          "fix": "Reads: lookup by code, label search, existence checks. Then create or rename a department. Keep link writes in TeacherService."
+        },
+        {
+          "logical_step": 4,
+          "aspect": "OptionGroupService (about 1 hour)",
+          "fix": "Create a group with two options and save once through cascade. Remove one option. List a group's options. Inject `OptionGroupRepository` and `QuestionOptionRepository`."
+        },
+        {
+          "logical_step": 5,
+          "aspect": "UserGroupService (about 2 hours; largest)",
+          "fix": "Handle `UserGroupMembershipId`, `GroupType`, membership roles, and several repositories. Add group, member, staff, and summary use cases. Build it last. Then move to controllers, DTOs, and HTTP tests."
+        }
+      ],
+      "markdown": "**For every service:** add an H2 service test for each write use case (saved state and failure path), then run `.\\mvnw.cmd clean verify`. Start the next service only after it passes.\n\n**Next:** if the build is green, open `TeacherRepository.java` and start with `findByUser_Id`."
+    },
+    {
+      "record_id": 9,
+      "batch": 7,
+      "category": "History",
+      "problem": "**Batch 6 status review (history).** Only #2 is applied. #3, #4, #5 and #5_1 are partly open. #1 is in progress.",
+      "fix_aspects": [
+        {
+          "logical_step": 1,
+          "aspect": "Applied from Batch 6",
+          "fix": "**#2:** `QuestionTypeService` exists, matches the tested example, and compiles. **#3:** `getTitleById` uses `findById(...).orElseThrow(...)` and compiles. **#5 and #5_1:** the old syntax errors are gone."
+        },
+        {
+          "logical_step": 2,
+          "aspect": "Still open from Batch 6",
+          "fix": "**#1 Roadmap:** in progress; the plan is in records 1 and 8.\n\n- **#3 Partly open:** the teacher list waits on the `teacher` mapping; `createQuestionnaire` has compile errors; `updateQuestionnaire` is empty.\n- **#4 Partly open:** QuestionService reads exist. Missing: a keyword-search service method, DepartmentService, StudentService, TeacherService, class-staff queries, and the transactional unlink.\n- **#5 and #5_1 Partly open:** 10 compile errors remain; the teacher list waits on the mapping.\n\nNo Batch 6 practice record works end to end."
+        },
+        {
+          "logical_step": 3,
+          "aspect": "Why this review is Batch 7",
+          "fix": "Batch 6 is the 2026-12-15 snapshot. Batch 7 reviews a later tree: User, Question, and Questionnaire changed; four services exist. Its findings are new: coverage, merges, compile errors, and mapping blockers. Batch 6 keeps its history and statuses; new guidance belongs in Batch 7."
+        },
+        {
+          "logical_step": 4,
+          "aspect": "Placement rule for later questions",
+          "fix": "Batch 6 keeps its unfinished items and gets a `status_note` plus a cross-reference. A follow-up to a Batch 7 issue becomes a string id in Batch 7, such as `2_1`. A new topic starts Batch 8 with a new timestamp. Cross-reference; do not duplicate."
+        }
+      ],
+      "markdown": "**Bottom line:** Batch 6 is not solved. Only #2 is applied; #3, #4, #5, #5_1 are partly open; #1 is in progress.\n\n**Next:** start at record 1."
+    }
+  ]
+}

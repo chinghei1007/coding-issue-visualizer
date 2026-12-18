@@ -76,6 +76,7 @@ On screens up to 900px wide, selecting a record opens its detail and hides the l
 - `batch-04-repository-setup-guide.json` — Batch 4: lessons 1–11 restored from the archive; lessons 12–20 reconstructed from Batch 5 and the SpringBootIJ learning tracker.
 - `batch-05-repository-practice-guide.json` — Batch 5: completed repository review and worked answers.
 - `batch-06-service-learning-plan.json` — Batch 6: service roadmap, annotated examples, current questionnaire practice, list-versus-single-result guidance and links to Batch 5.
+- `batch-07-service-coverage-and-next-services.json` — Batch 7: current service compile status, Batch 6 review statuses, the remaining service map, which services to merge, and the next service exercises.
 - `archive/batch-04-before-refresh-20261211T053000Z.json` — saved copy of Batch 4 from before its refresh.
 - `examples/relationship-proposal/` — standalone example entities for the proposed teacher, department, group and student relationships; these are not application source files.
 
